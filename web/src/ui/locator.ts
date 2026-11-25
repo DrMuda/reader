@@ -121,7 +121,7 @@ export function bookPercentage(doc: BookDoc, sectionIndex: number, within: numbe
 function sectionWeights(doc: BookDoc): number[] {
   if (doc.layout === 'fixed') return doc.sections.map(() => 1);
   return doc.sections.map((section) => {
-    const length = section.html?.length ?? 0;
+    const length = section.characterCount ?? section.html?.length ?? 0;
     // A floor keeps a nearly empty divider page from counting as zero length,
     // which would make the progress bar stall on it.
     return Math.max(200, length);

@@ -35,6 +35,7 @@ function textItem(index: number): ContentItem {
     mediaType: 'text/plain; charset=utf-8',
     href: `chapter:${index}`,
     format: 'html',
+    characterCount: 1000 + index,
   };
 }
 
@@ -72,6 +73,7 @@ describe('staged documents', () => {
     });
 
     expect(doc.sections[0]?.plainText).toBe(true);
+    expect(doc.sections[0]?.characterCount).toBe(1000);
     // An EPUB chapter in the same window is not swept up by it: the decision is per
     // section, and an EPUB's own markup must survive untouched.
     expect(doc.sections[1]?.plainText).toBeUndefined();
@@ -98,6 +100,7 @@ describe('staged documents', () => {
       },
     });
     expect(doc.sections[0]?.plainText).toBe(true);
+    expect(doc.sections[0]?.characterCount).toBe(1000);
 
     doc.setWindow(
       {
@@ -111,6 +114,7 @@ describe('staged documents', () => {
     );
 
     expect(doc.sections[0]?.plainText).toBe(true);
+    expect(doc.sections[0]?.characterCount).toBe(1002);
   });
 
   it('separates "typeset this" from "parse this", which is what a TXT needs', async () => {

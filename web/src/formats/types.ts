@@ -28,6 +28,8 @@ export interface Section {
   label: string;
   /** HTML to inject, for reflowable formats. */
   html?: string;
+  /** Decoded character count when known before the section body is loaded. */
+  characterCount?: number;
   /** Binary payload, for fixed-layout formats (comic page, PDF page raster). */
   image?: { mediaType: string; bytes: Uint8Array };
   /** A complete fixed-layout document rendered by the browser or native host. */

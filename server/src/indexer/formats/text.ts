@@ -210,7 +210,7 @@ export const textHandler = registerFileHandler({
 
   async manifest(ctx: HandlerContext): Promise<Manifest> {
     const { text } = await readTextFile(ctx.absPath);
-    const { chapters } = splitChapters(text);
+    const { chapters, lines } = splitChapters(text);
 
     return {
       kind: 'text',
@@ -231,6 +231,7 @@ export const textHandler = registerFileHandler({
         mediaType: 'text/plain; charset=utf-8',
         href: `chapter:${index}`,
         format: 'html' as const,
+        characterCount: lines.slice(chapter.startLine, chapter.endLine + 1).join('\n').length,
       })),
     };
   },

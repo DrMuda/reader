@@ -12,6 +12,7 @@ function doc(sections: Array<Partial<Section>>): BookDoc {
       id: section.id ?? `s${index}`,
       label: section.label ?? `第 ${index} 章`,
       html: section.html ?? '<p>' + 'x'.repeat(500) + '</p>',
+      ...(section.characterCount !== undefined ? { characterCount: section.characterCount } : {}),
       depth: 0,
     })),
     toc: [],
@@ -112,6 +113,14 @@ describe('book percentage', () => {
     expect(atStartOfBig).toBeLessThan(naive);
     expect(atStartOfBig).toBeLessThan(0.2);
     expect(bookPercentage(book, 3, 1)).toBeCloseTo(1, 5);
+  });
+
+  it('uses manifest character counts before staged chapter bodies are loaded', () => {
+    const book = doc([
+      { id: 'short', characterCount: 400 },
+      { id: 'long', characterCount: 3600 },
+    ]);
+    expect(bookPercentage(book, 1, 0)).toBeCloseTo(0.1, 5);
   });
 
   it('gives every page equal weight in a fixed-layout book', () => {

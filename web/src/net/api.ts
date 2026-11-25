@@ -32,6 +32,8 @@ export interface ContentItem {
   format?: 'text' | 'html';
   /** Byte length when known, so a prefetch can be budgeted. */
   size?: number;
+  /** Decoded character count, used to weight reflowable reading progress. */
+  characterCount?: number;
 }
 
 export interface ContentGroup {

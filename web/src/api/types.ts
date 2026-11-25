@@ -119,6 +119,8 @@ export interface ContentItem {
   format?: 'text' | 'html';
   /** Byte length when the format knows it cheaply. */
   size?: number;
+  /** Decoded character count, used to weight reflowable reading progress. */
+  characterCount?: number;
   /** The volume a chapter belongs to; consecutive chapters sharing it sit under one heading. */
   volume?: string;
   /** A short line under the title, such as when the chapter was updated. */

@@ -592,10 +592,15 @@ describe('library scanning across formats', () => {
   test('txt books report their chapter count', async () => {
     const book = await findBook('小说');
     const res = await app.inject({ method: 'GET', url: `/api/v1/books/${book.id}/items`, headers: auth() });
-    const body = res.json() as { total: number; kind: string; items: Array<{ title: string }> };
+    const body = res.json() as {
+      total: number;
+      kind: string;
+      items: Array<{ title: string; characterCount?: number }>;
+    };
     assert.equal(body.kind, 'text');
     assert.equal(body.total, 2);
     assert.equal(body.items[0]!.title, '第一章 起风');
+    assert.equal(body.items[0]!.characterCount, '第一章 起风\n风来了。'.length);
   });
 
   test('GB18030 txt is readable, not mojibake', async () => {

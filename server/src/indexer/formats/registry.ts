@@ -81,6 +81,8 @@ export interface ContentItem {
    * the size one request at a time. Absent means unknown.
    */
   size?: number;
+  /** Decoded character count, used to weight reflowable reading progress. */
+  characterCount?: number;
   /** The volume a chapter belongs to; consecutive items sharing it sit under one heading. */
   volume?: string;
   /** A short line under the title, such as when a chapter was updated. */
