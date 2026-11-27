@@ -35,7 +35,7 @@ services:
       # --- your books ---
       # Use :ro for a browse-only deployment. Use :rw if an administrator
       # should upload, rename, move or delete files from the web file manager.
-      - /path/to/your/books:/books:ro
+      - /home/book:/books:ro
       # Optional media roots, independent of the reading library. After mounting,
       # create media libraries in the UI using /media/video, /media/music, etc.
       # The application only reads media files; keep these mounts read-only.

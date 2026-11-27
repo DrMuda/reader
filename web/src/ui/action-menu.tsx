@@ -1,10 +1,10 @@
 /**
  * The "⋯" menu.
  *
- * One trigger, one list of actions, dropped down from the trigger — on a phone as
- * on a desktop. A function menu is a short list the hand reaches for and leaves:
- * it hangs off the button, has no title bar or backdrop, and closes on a pick, on
- * Escape, on Tab and on any press outside it.
+ * One trigger and one list of actions. On a phone it uses the shared bottom sheet,
+ * where rows have enough room for a finger and the content cannot collapse to a
+ * sliver. On a wider window it drops down from the trigger: a short list the hand
+ * reaches for and leaves, with no title bar or backdrop.
  *
  * It is a `popover` when the platform has one, so it sits in the top layer and no
  * `overflow: hidden` ancestor can clip it; it is still rendered in place, so it
@@ -31,6 +31,7 @@ import {
 } from 'react';
 import { Sheet } from './sheet.tsx';
 import { Icon, type IconName } from './toolkit.tsx';
+import { useMediaQuery } from '../shared/ui/use-media-query.ts';
 import '../styles/action-menu.css';
 
 export interface MenuAction {
@@ -72,6 +73,7 @@ export function ActionMenu({
   text?: string;
 }): JSX.Element | null {
   const [open, setOpen] = useState(false);
+  const phone = useMediaQuery('(max-width: 700px)');
   const anchor = useRef<HTMLButtonElement>(null);
   const menuId = useId();
   const actions = items.filter((item): item is MenuAction => !!item);
@@ -85,7 +87,7 @@ export function ActionMenu({
   const expanded = {
     'aria-haspopup': 'menu' as const,
     'aria-expanded': open,
-    'aria-controls': open ? menuId : undefined,
+    'aria-controls': open && !phone ? menuId : undefined,
   };
   // No wrapper: the trigger stays the direct child its screen's layout expects.
   return (
@@ -114,19 +116,32 @@ export function ActionMenu({
           <Icon name={icon} />
         </button>
       )}
-      {open && (
-        <ActionDropdown
-          id={menuId}
-          label={title ?? label}
-          anchor={anchor}
-          actions={actions}
-          onClose={close}
-          onPick={(action) => {
-            close(true);
-            action.onSelect();
-          }}
-        />
-      )}
+      {open &&
+        (phone ? (
+          <ActionSheet
+            title={title ?? label}
+            items={actions.map((action) => ({
+              ...action,
+              onSelect: () => {
+                close(true);
+                action.onSelect();
+              },
+            }))}
+            onDismiss={() => close(true)}
+          />
+        ) : (
+          <ActionDropdown
+            id={menuId}
+            label={title ?? label}
+            anchor={anchor}
+            actions={actions}
+            onClose={close}
+            onPick={(action) => {
+              close(true);
+              action.onSelect();
+            }}
+          />
+        ))}
     </>
   );
 }

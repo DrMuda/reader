@@ -105,6 +105,7 @@
 /* A compact sheet is as tall as its content: a zero basis would collapse its body to
    the padding and clip the prompt. It still shrinks and scrolls past the height cap. */
 .sheet[data-size="compact"] > .sheet-body {
+  flex: 0 1 auto;
   flex-basis: auto;
 }
 
@@ -306,6 +307,15 @@
   .sheet:not([data-size="compact"]) {
     height: min(80vh, calc(100vh - var(--safe-top) - 1.5rem));
     height: min(80dvh, calc(100dvh - var(--safe-top) - 1.5rem));
+  }
+
+  /* Compact prompts used to inherit the regular sheet body's shrinkable scroll
+     region. Chromium could then satisfy the dialog's intrinsic height by giving
+     the header and footer their full height while collapsing the actual content
+     to less than one line. A compact bottom sheet still follows its content, but
+     its body always keeps enough room to read the question or scan short actions. */
+  .sheet[data-size="compact"] > .sheet-body {
+    min-height: clamp(6rem, 16dvh, 9rem);
   }
 
   .sheet-footer .button {
