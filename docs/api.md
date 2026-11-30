@@ -879,7 +879,15 @@ manifest 的每个条目还带 `ref`，即这个文件对应的**资源引用**�
   "chapterTitle": "第七章", "device": "android-a", "updatedAt": 1789537864623 }
 ```
 
-`percentage` 会被夹到 `[0, 1]`，`updatedAt` 缺省为服务端当前时间。→ `{ "progress": {...} }`
+`percentage` 会被夹到 `[0, 1]`，`updatedAt` 缺省为服务端当前时间。服务端会在一次请求中完成
+LWW 合并并返回最终权威记录：
+
+```json
+{ "progress": { "...": "..." }, "needLocalUpdate": false }
+```
+
+`needLocalUpdate: true` 表示提交记录比服务端记录旧，客户端应在确认本地进度没有在请求期间再次更新后，
+采用返回的 `progress`；为 `false` 时无需修改本地进度。
 
 ### `GET /notes?bookId=<可选>&since=<可选>`
 

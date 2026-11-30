@@ -365,6 +365,39 @@ test('per-user state is isolated', async () => {
   assert.equal((memberNotes.json() as { notes: unknown[] }).notes.length, 0, 'notes must not leak across accounts');
 });
 
+test('progress exchange tells a stale client when to update its local record', async () => {
+  const owner = await login('owner');
+  const bookId = 'progress-exchange-test';
+  ctx.db.run("INSERT INTO books(id,content_hash,format,created_at,updated_at) VALUES(?,?,'txt',1,1)", bookId, bookId);
+
+  const exchange = async (locator: string, updatedAt: number) => {
+    const response = await app.inject({
+      method: 'PUT',
+      url: `/api/v1/sync/progress/${bookId}`,
+      headers: auth(owner.token),
+      payload: { locator, percentage: 0.5, chapterTitle: '', device: 'vscode', updatedAt },
+    });
+    assert.equal(response.statusCode, 200, response.body);
+    return response.json() as {
+      needLocalUpdate: boolean;
+      progress: { locator: string; updatedAt: number };
+    };
+  };
+
+  const initial = await exchange('newer-server-position', 200);
+  assert.equal(initial.needLocalUpdate, false);
+  assert.equal(initial.progress.locator, 'newer-server-position');
+
+  const stale = await exchange('stale-client-position', 100);
+  assert.equal(stale.needLocalUpdate, true);
+  assert.equal(stale.progress.locator, 'newer-server-position');
+  assert.equal(stale.progress.updatedAt, 200);
+
+  const newer = await exchange('newer-client-position', 300);
+  assert.equal(newer.needLocalUpdate, false);
+  assert.equal(newer.progress.locator, 'newer-client-position');
+});
+
 test('a stale offline device cannot roll back newer progress', async () => {
   const owner = await login('owner');
   const book = ctx.db.get<{ id: string }>('SELECT id FROM books')!;

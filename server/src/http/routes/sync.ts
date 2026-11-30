@@ -70,6 +70,7 @@ export function registerSyncRoutes(app: FastifyInstance, ctx: AppContext): void 
     const { bookId } = request.params as { bookId: string };
     const body = (request.body ?? {}) as Partial<ProgressRecord>;
     validateSyncRecord(body);
+    const submittedUpdatedAt = body.updatedAt ?? Date.now();
     ctx.sync.push(user.id, {
       progress: [
         {
@@ -78,11 +79,15 @@ export function registerSyncRoutes(app: FastifyInstance, ctx: AppContext): void 
           percentage: typeof body.percentage === 'number' ? body.percentage : 0,
           chapterTitle: body.chapterTitle ?? '',
           device: body.device ?? '',
-          updatedAt: body.updatedAt ?? Date.now(),
+          updatedAt: submittedUpdatedAt,
         },
       ],
     });
-    return { progress: ctx.sync.progressFor(user.id, bookId) };
+    const progress = ctx.sync.progressFor(user.id, bookId);
+    return {
+      progress,
+      needLocalUpdate: progress !== null && progress.updatedAt > submittedUpdatedAt,
+    };
   });
 
   app.get('/api/v1/notes', { preHandler: auth }, async (request) => {
